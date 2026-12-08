@@ -1,0 +1,227 @@
+<section class="ldl-calc" aria-labelledby="ldl-calc-title">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    .ldl-calc {
+      --navy: #0E1D77;
+      --cyan: #1FD4FF;
+      --white: #FFFFFF;
+      --text-soft: rgba(255, 255, 255, 0.82);
+      --text-muted: rgba(255, 255, 255, 0.68);
+      --line: rgba(255, 255, 255, 0.22);
+      --field-bg: rgba(255, 255, 255, 0.08);
+      --field-border: rgba(255, 255, 255, 0.35);
+
+      box-sizing: border-box;
+      max-width: 1135px;
+      margin: 0 auto;
+      padding: 32px 32px 28px;
+      background: var(--navy);
+      color: var(--white);
+      border: 1px solid var(--line);
+      font-family: "Roboto", Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .ldl-calc *, .ldl-calc *::before, .ldl-calc *::after { box-sizing: inherit; }
+
+    .ldl-calc h2 {
+      margin: 0 0 16px;
+      font-family: "Roboto", Arial, sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--white);
+    }
+    .ldl-calc .ldl-intro {
+      margin: 0 0 32px;
+      font-size: 17px;
+      color: var(--text-soft);
+    }
+
+    .ldl-calc .ldl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .ldl-calc .ldl-field {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ldl-calc label {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--white);
+    }
+    .ldl-calc input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 16px;
+      color: var(--white);
+      background: var(--field-bg);
+      border: 1px solid var(--field-border);
+      border-radius: 0;
+      caret-color: var(--cyan);
+      color-scheme: dark;
+    }
+    .ldl-calc input:hover { border-color: rgba(255, 255, 255, 0.6); }
+    .ldl-calc input:focus {
+      outline: 2px solid var(--cyan);
+      outline-offset: 1px;
+      border-color: var(--cyan);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .ldl-calc .ldl-result {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .ldl-calc .ldl-empty {
+      margin: 0 0 16px;
+      font-size: 18px;
+      color: var(--text-soft);
+    }
+    .ldl-calc .ldl-figures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 0 0 16px;
+    }
+    .ldl-calc .ldl-figure { padding: 0; }
+    .ldl-calc .ldl-figure-label {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+    .ldl-calc .ldl-figure-value {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--white);
+      overflow-wrap: anywhere;
+    }
+    .ldl-calc .ldl-note {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+    .ldl-calc .ldl-formula {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+    .ldl-calc [hidden] { display: none !important; }
+
+    @media (max-width: 720px) {
+      .ldl-calc { padding: 24px 20px; }
+      .ldl-calc .ldl-grid,
+      .ldl-calc .ldl-figures { grid-template-columns: 1fr; }
+      .ldl-calc .ldl-field { justify-content: flex-start; }
+    }
+  </style>
+
+  <h2 id="ldl-calc-title">Work out what this is worth for you</h2>
+  <p class="ldl-intro">Use your own numbers to size the work out-of-date information creates today. This measures the problem, not a promised saving.</p>
+
+  <form class="ldl-grid" id="ldl-form" novalidate onsubmit="return false">
+    <div class="ldl-field">
+      <label for="ldl-docs">Documents revised per year (safety data sheets, instructions, specifications)</label>
+      <input id="ldl-docs" type="number" inputmode="decimal" min="0" step="any">
+    </div>
+    <div class="ldl-field">
+      <label for="ldl-inq">Inquiries or re-sends each revision triggers</label>
+      <input id="ldl-inq" type="number" inputmode="decimal" min="0" step="any">
+    </div>
+    <div class="ldl-field">
+      <label for="ldl-min">Minutes of staff time per inquiry or re-send</label>
+      <input id="ldl-min" type="number" inputmode="decimal" min="0" step="any">
+    </div>
+    <div class="ldl-field">
+      <label for="ldl-rate">Hourly cost of that time</label>
+      <input id="ldl-rate" type="number" inputmode="decimal" min="0" step="any">
+    </div>
+    <div class="ldl-field">
+      <label for="ldl-rel">Relabels or quarantines per year caused by out-of-date information</label>
+      <input id="ldl-rel" type="number" inputmode="decimal" min="0" step="any">
+    </div>
+    <div class="ldl-field">
+      <label for="ldl-relcost">Average cost of one relabel or quarantine</label>
+      <input id="ldl-relcost" type="number" inputmode="decimal" min="0" step="any">
+    </div>
+  </form>
+
+  <div class="ldl-result">
+    <p class="ldl-empty" id="ldl-empty">Enter your numbers to see a result.</p>
+    <div class="ldl-figures" id="ldl-figures" aria-live="polite" hidden>
+      <div class="ldl-figure">
+        <p class="ldl-figure-label">Staff hours per year</p>
+        <p class="ldl-figure-value" id="ldl-hours">0</p>
+      </div>
+      <div class="ldl-figure">
+        <p class="ldl-figure-label">Cost of that time per year</p>
+        <p class="ldl-figure-value" id="ldl-timecost">0</p>
+      </div>
+      <div class="ldl-figure">
+        <p class="ldl-figure-label">Cost of relabels and quarantines per year</p>
+        <p class="ldl-figure-value" id="ldl-relcosttotal">0</p>
+      </div>
+      <div class="ldl-figure">
+        <p class="ldl-figure-label">Total cost per year</p>
+        <p class="ldl-figure-value" id="ldl-total">0</p>
+      </div>
+    </div>
+    <p class="ldl-note">Costs are in your own currency.</p>
+    <p class="ldl-formula">Hours = documents revised × inquiries per revision × minutes each ÷ 60. Total = hours × hourly cost + relabels × cost of each.</p>
+  </div>
+
+  <script>
+    (function () {
+      var ids = ["docs", "inq", "min", "rate", "rel", "relcost"];
+      var el = {};
+      ids.forEach(function (k) { el[k] = document.getElementById("ldl-" + k); });
+      var empty = document.getElementById("ldl-empty");
+      var figures = document.getElementById("ldl-figures");
+      var hoursEl = document.getElementById("ldl-hours");
+      var totalEl = document.getElementById("ldl-total");
+      var timeCostEl = document.getElementById("ldl-timecost");
+      var relTotalEl = document.getElementById("ldl-relcosttotal");
+
+      function val(input) {
+        var n = parseFloat(input.value);
+        return isFinite(n) && n > 0 ? n : 0;
+      }
+      function fmt(n, digits) {
+        return n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+      }
+      function update() {
+        var anyEntered = ids.some(function (k) { return el[k].value.trim() !== ""; });
+        if (!anyEntered) {
+          empty.hidden = false;
+          figures.hidden = true;
+          return;
+        }
+        // Hours are rounded to a whole number first, then used for the time cost
+        var hours = Math.round(val(el.docs) * val(el.inq) * val(el.min) / 60);
+        var timeCost = Math.round(hours * val(el.rate));
+        var relCost = Math.round(val(el.rel) * val(el.relcost));
+        hoursEl.textContent = fmt(hours, 0);
+        timeCostEl.textContent = fmt(timeCost, 0);
+        relTotalEl.textContent = fmt(relCost, 0);
+        totalEl.textContent = fmt(timeCost + relCost, 0);
+        empty.hidden = true;
+        figures.hidden = false;
+      }
+      ids.forEach(function (k) {
+        el[k].addEventListener("input", update);
+        el[k].addEventListener("change", update);
+      });
+      update();
+    })();
+  </script>
+</section>
