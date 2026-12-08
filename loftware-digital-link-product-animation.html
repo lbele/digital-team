@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loftware Digital Link – scan animation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0E1D77; --blue:#0072EB; --purple:#3C39EC; --cyan:#1FD4FF; --orange:#F87D47;
+    --ink2:#5B6490; --line:#DCE3F7; --tint:#F2F6FF;
+    --D:9s;                        /* total play time – change to speed up / slow down */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Roboto,system-ui,sans-serif;background:transparent}  /* fully transparent: sits on any block */
+
+  /* ---------- responsive shell ---------- */
+  .ld-wrap{container-type:inline-size;width:100%;max-width:760px;margin:0 auto}
+  .ld-demo{font-size:calc(100cqw/76)}                 /* 1em = 10 "design px" at 760px wide */
+  .ld-stage{
+    --qr:24em; --qx:26em; --qy:10em;                  /* QR size + start position (centred)   */
+    --mx:-21em; --my:0em; --ms:.9;                    /* where the QR moves to + its scale    */
+    --pl:44em; --pt:0em; --pdx:4em; --pdy:0em;      /* phone position + slide-in offset     */
+    --sz:calc(var(--qr)*.72);                         /* scan-line travel                     */
+    position:relative;width:100%;height:41em;   /* transparent background */
+  }
+  @container (max-width:560px){
+    .ld-demo{font-size:calc(100cqw/40)}
+    .ld-stage{
+      height:54.5em;
+      --qr:20em; --qx:10em; --qy:18em; --mx:0em; --my:-22em; --ms:.6;
+      --pl:8em; --pt:13.5em; --pdx:0em; --pdy:4em;
+    }
+    .ld-conn{display:none}
+  }
+
+  /* ---------- QR ---------- */
+  .qrbox{
+    position:absolute;left:var(--qx);top:var(--qy);width:var(--qr);height:var(--qr);
+    transform:translate(var(--mx),var(--my)) scale(var(--ms));       /* final state (also reduced-motion) */
+    animation:qrmove var(--D) 1;
+  }
+  .qrbox img{display:block;width:100%;height:100%;border-radius:1.8em;background:#fff;
+    box-shadow:0 1.4em 3em -1em rgba(14,29,119,.28),0 0 0 .1em #E3E9FA}
+  .brackets{position:absolute;inset:11%;opacity:0;animation:brackets var(--D) 1;
+    --b:.35em; --l:2.4em;
+    background:
+      linear-gradient(var(--blue),var(--blue)) 0 0/var(--l) var(--b) no-repeat,
+      linear-gradient(var(--blue),var(--blue)) 0 0/var(--b) var(--l) no-repeat,
+      linear-gradient(var(--blue),var(--blue)) 100% 0/var(--l) var(--b) no-repeat,
+      linear-gradient(var(--blue),var(--blue)) 100% 0/var(--b) var(--l) no-repeat,
+      linear-gradient(var(--blue),var(--blue)) 0 100%/var(--l) var(--b) no-repeat,
+      linear-gradient(var(--blue),var(--blue)) 0 100%/var(--b) var(--l) no-repeat,
+      linear-gradient(var(--blue),var(--blue)) 100% 100%/var(--l) var(--b) no-repeat,
+      linear-gradient(var(--blue),var(--blue)) 100% 100%/var(--b) var(--l) no-repeat;
+  }
+  .scan{position:absolute;left:14%;right:14%;top:14%;bottom:14%;pointer-events:none}
+  .line{position:absolute;left:-5%;right:-5%;top:0;height:.35em;border-radius:1em;opacity:0;
+    background:linear-gradient(90deg,transparent,var(--cyan) 10%,var(--cyan) 90%,transparent);
+    box-shadow:0 0 .35em var(--cyan),0 0 1.2em .25em rgba(0,114,235,.55);
+    animation:scanline var(--D) 1}
+  .line::before,.line::after{content:"";position:absolute;left:5%;right:5%;height:3.6em}
+  .line::before{bottom:100%;background:linear-gradient(to top,rgba(31,212,255,.25),transparent)}
+  .line::after{top:100%;background:linear-gradient(to bottom,rgba(31,212,255,.25),transparent)}
+  .ring{position:absolute;inset:0;border-radius:1.8em;border:.3em solid var(--cyan);opacity:0;animation:ring var(--D) 1}
+  .chip{position:absolute;left:50%;bottom:.7em;translate:-50% 0;display:flex;align-items:center;gap:.6em;
+    padding:.5em 1.1em;border-radius:2em;background:var(--navy);color:#fff;font-weight:500;font-size:1.15em;
+    white-space:nowrap;animation:chip var(--D) 1}
+  .chip i{width:.8em;height:.8em;border-radius:50%;background:var(--cyan);box-shadow:0 0 .8em var(--cyan)}
+
+  /* ---------- connector ---------- */
+  .ld-conn{position:absolute;left:29.5em;top:21.8em;width:13.5em;height:.4em;animation:conn var(--D) 1}
+  .ld-conn::before{content:"";position:absolute;inset:0;border-radius:1em;
+    background:linear-gradient(90deg,rgba(31,212,255,.25),var(--cyan));opacity:.9}
+  .ld-conn::after{content:"";position:absolute;right:-.1em;top:50%;width:1em;height:1em;
+    border-top:.35em solid var(--cyan);border-right:.35em solid var(--cyan);transform:translateY(-50%) rotate(45deg)}
+  .dot{position:absolute;top:50%;left:0;width:1.4em;height:1.4em;margin-top:-.7em;border-radius:50%;
+    background:var(--cyan);box-shadow:0 0 1.2em .3em rgba(31,212,255,.7);opacity:0;animation:dot var(--D) 1}
+
+  /* ---------- phone ---------- */
+  .phone{color:var(--navy);position:absolute;left:var(--pl);top:var(--pt);width:24em;height:41em;
+    border:.7em solid #060F45;border-radius:3.6em;background:#fff;overflow:hidden;
+    box-shadow:0 0 0 .15em rgba(255,255,255,.3),0 0 5em -.5em rgba(31,212,255,.35),0 2.4em 5em -1.5em rgba(0,0,0,.5);animation:phone var(--D) 1}
+  .phone::before{content:"";position:absolute;top:.8em;left:50%;translate:-50% 0;width:7em;height:1.6em;border-radius:1em;background:#060F45}
+  .screen{height:100%;padding:3.3em 1.6em 1.5em;display:flex;flex-direction:column;gap:.9em}
+  .screen>*{animation-duration:var(--D);animation-iteration-count:1;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  .r1{animation-name:r1}.r2{animation-name:r2}.r3{animation-name:r3}
+  .r4{animation-name:r4}.r5{animation-name:r5}.r6{animation-name:r6}
+
+  .url{display:flex;align-items:center;gap:.7em;height:2.8em;padding:0 1em;border-radius:2em;background:var(--tint);
+    font-size:1.05em;color:var(--navy);font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+  .url svg{flex:none;width:1.1em;height:1.1em}
+  .url span{overflow:hidden;text-overflow:ellipsis}
+
+  .prod{display:flex;align-items:center;gap:1.1em;height:4.4em}
+  .tile{flex:none;width:4.4em;height:4.4em;border-radius:1.2em;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--navy),var(--purple))}
+  .tile svg{width:2.4em;height:2.4em}
+  .prod h4{margin:0;font:600 1.55em/1.15 "Roboto Slab",serif;color:var(--navy)}
+  .prod p{margin:.3em 0 0;font-size:1.05em;color:var(--ink2);line-height:1.35}
+
+  .status{display:flex;align-items:center;gap:1em;height:4.4em;padding:0 1.1em;border-radius:1.2em;
+    background:linear-gradient(135deg,#EAF3FF,#F0F4FF);border:.1em solid #CFE2FF}
+  .check{flex:none;width:2.4em;height:2.4em;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+  .check svg{width:1.3em;height:1.3em}
+  .status b{display:block;white-space:nowrap;font-size:1.25em;font-weight:700;line-height:1.2}
+  .status small{white-space:nowrap;font-size:1em;color:var(--ink2)}
+
+  .docs{display:flex;flex-direction:column;gap:.6em}
+  .lbl{font-size:.92em;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2)}
+  .doc{position:relative;display:flex;align-items:center;gap:1em;height:4em;padding:0 .9em;border-radius:1.1em;
+    border:.1em solid var(--line);background:#fff}
+  .doc.flash{animation:flash var(--D) 1}
+  .doc svg.ico{flex:none;width:1.7em;height:1.7em}
+  .dtxt{flex:1;min-width:0}
+  .dtxt b{display:block;white-space:nowrap;font-size:1.02em;font-weight:500;line-height:1.2}
+  .ver{position:relative;display:block;height:1.4em;font-size:1.02em;color:var(--ink2)}
+  .ver span{position:absolute;left:0;top:.15em;white-space:nowrap}
+  .vold{opacity:0;animation:vold var(--D) 1}
+  .vnew{animation:vnew var(--D) 1}
+  .utag{flex:none;padding:.3em .7em;border-radius:2em;background:var(--orange);color:#fff;font-size:.82em;font-weight:700;
+    letter-spacing:.04em;animation:utag var(--D) 1}
+
+  .ctx{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}
+  .ctx .lbl{width:100%}
+  .pill{display:inline-flex;align-items:center;gap:.5em;height:2.4em;padding:0 1em;border-radius:2em;
+    border:.1em solid var(--line);font-size:1.05em;font-weight:500;background:#fff}
+  .pill svg{width:1.1em;height:1.1em}
+
+  .foot{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:.7em;height:3.4em;border-radius:2em;
+    background:var(--navy);color:#fff;font-size:1.15em;font-weight:500}
+  .foot svg{width:1.2em;height:1.2em}
+
+  /* ---------- keyframes (one shared timeline; % = share of the total play time) ---------- */
+  @keyframes qrmove{
+    0%{opacity:0;transform:scale(.92)}
+    4%{opacity:1;transform:translate(0,0) scale(1);animation-timing-function:linear}
+    20%{transform:translate(0,0) scale(1);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+    30%,100%{opacity:1;transform:translate(var(--mx),var(--my)) scale(var(--ms))}
+  }
+  @keyframes brackets{
+    0%,2%{opacity:0;transform:scale(1.07)}
+    4%,19%{opacity:1;transform:scale(1)}
+    21%{opacity:1;transform:scale(.965)}
+    24%,100%{opacity:0;transform:scale(.965)}
+  }
+  @keyframes scanline{            /* one pass, top to bottom */
+    0%,5%{opacity:0;transform:translateY(0)}
+    6%{opacity:1;transform:translateY(0);animation-timing-function:ease-in-out}
+    18%{opacity:1;transform:translateY(var(--sz))}
+    19.5%,100%{opacity:0;transform:translateY(var(--sz))}
+  }
+  @keyframes ring{
+    0%,19.9%{opacity:0;transform:scale(1)}
+    20%{opacity:.95;transform:scale(1)}
+    29%,100%{opacity:0;transform:scale(1.22)}
+  }
+  @keyframes chip{
+    0%,19%{opacity:0;transform:translateY(.6em)}
+    22%,100%{opacity:1;transform:none}
+  }
+  @keyframes conn{0%,22%{opacity:0}25%,100%{opacity:1}}
+  @keyframes dot{
+    0%,22%{left:0;opacity:0}
+    23%{opacity:1}
+    30%{left:calc(100% - 1.4em);opacity:1}
+    31%,100%{left:calc(100% - 1.4em);opacity:0}
+  }
+  @keyframes phone{
+    0%,20%{opacity:0;transform:translate(var(--pdx),var(--pdy)) scale(.96)}
+    30%,100%{opacity:1;transform:none}
+  }
+  @keyframes r1{0%,30.9%{opacity:0;transform:translateY(.9em)}34%,100%{opacity:1;transform:none}}
+  @keyframes r2{0%,34.9%{opacity:0;transform:translateY(.9em)}38%,100%{opacity:1;transform:none}}
+  @keyframes r3{0%,38.9%{opacity:0;transform:translateY(.9em)}42%,100%{opacity:1;transform:none}}
+  @keyframes r4{0%,42.9%{opacity:0;transform:translateY(.9em)}46%,100%{opacity:1;transform:none}}
+  @keyframes r5{0%,46.9%{opacity:0;transform:translateY(.9em)}50%,100%{opacity:1;transform:none}}
+  @keyframes r6{0%,50.9%{opacity:0;transform:translateY(.9em)}54%,100%{opacity:1;transform:none}}
+  @keyframes flash{0%,59%{background:#fff;border-color:var(--line)}61%{background:#E6F0FF;border-color:var(--blue)}72%,100%{background:#fff;border-color:var(--line)}}
+  @keyframes vold{0%,59%{opacity:1;transform:none}61%,100%{opacity:0;transform:translateY(-.5em)}}
+  @keyframes vnew{0%,59%{opacity:0;transform:translateY(.5em)}61.5%,100%{opacity:1;transform:none}}
+  @keyframes utag{0%,60%{opacity:0;transform:scale(.7)}63%{opacity:1;transform:scale(1.12)}65%,100%{opacity:1;transform:scale(1)}}
+
+  /* ---------- plays once on load, then holds the final frame ---------- */
+  .ld-wrap .ld-stage *{animation-fill-mode:both}
+</style>
+</head>
+<body>
+<div class="ld-wrap">
+  <div class="ld-demo" role="img" aria-label="A QR code on a product is scanned. A phone then shows the current, approved information for that product: version, status, documents and the market it was resolved for.">
+
+    <div class="ld-stage">
+
+      <!-- QR code -->
+      <div class="qrbox">
+        <img src="data:image/png;base64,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LABiIgJATEQAiIkIADERASAmIgDERASAmIgAEBMRAGIiAkBMRACIiQgAsUEPMLYDcj86crKYO/se21xcbvvOiepq6tz5SrRrvMnjtX8useuhe2aGEfswumxpJTauW117g+flxvUWsGcz6Ii0AZnvS6RDJyJX6vM52c659/l47az+fH+xbWf/t95uyfpGcTsLgJiIABATEQBiIgJATEQAiIkIADERASAmIgDERASAmIgAEBMRAGIiAkBs0AOMqXbhs68l0oVix86JmTG/Phw78Vbt2n2wujr9Rvb32/f0ZB14rvtIYV/n43q0g4jtsm5X+556tQ794HjNZ+2y8Zavf6+62hieE2YnIrNoV0hFZO5MnbsQT5Enjh1/u4aqXaxNVnWTqPYtfZ742L6x3M4CICYiAMREBICYiAAQExEAYiICQExEAIiJCAAxEQEgJiIAxEQEgJiIABAzwHgDjY7tqvmuXSjeuvnOGqItzdu1r3n7+jJ+16O9Lfm2a7yHvv9gdbV/4mj0vGyfJ8m53PTAk3XfA91HEadO76m+HGjOSXv05eCzD0YjmAuFKxEAYiICQExEAIiJCAAxEQEgJiIAxEQEgJiIABATEQBiIgJATEQAiIkIADEDjCx6U+cuNMf56svYyuWVSMce+3y89rHSx0skj9W+r9v3OTeGiLDo7dr9Qq+rrsde+0Z1NXnk5MxqcFftsnHyeNt3TtSO5uiqXazta0m5DUjytrXLxsnbxuzczgIgJiIAxEQEgJiIABATEQBiIgJATEQAiIkIADERASAmIgDERASAmIgAEDPAyKK3Yd3qGqp2iTcZlzz9RrYY3Kd2jffQiyeqq8nDJyvRPk/Gbu++Gjy6bGkNmYiw6G3dfOfMMUTtC2b6ojnftXPu23tc490y4OfJ9XA7C4CYiAAQExEAYiICQExEAIiJCAAxEQEgJiIAxEQEgJiIABATEQBiIgJAzADjDbTroXtqvrtjzW0134397vL4XH778Zeqq/s+v7bG166orvY+NTkzAtjVwwvgebIpPCefDFZuW8n7rV3xZe6JyA20EF4cFoJ2bjs5l/snjtaOYNV1bOXy6AVz31Ovzkytd7UgInLvml4Xa/cEEWF+cDsLgJiIABATEQBiIgJATEQAiIkIADERASAmIgDERASAmIgAEBMRAGIiAkDMAOMstgcjfkOXDA32beO61XXw2QerqzvWzv9l4/E1K6K3bfLwydrzRPdxw31PT9aB545WV3u++YVozDJ529oV361f/151taF5niQr0QvheTIXRGQW7QceC0+7/jsWTpHPd6PLltbG9aurqzT+x46/XYmz4Tx7n29b+xxJHo/ZuZ0FQExEAIiJCAAxEQEgJiIAxEQEgJiIABATEQBiIgJATEQAiIkIADERASA2Mt2ogZo6dyEehOPG+OTKYQ4itv47HADs85z0/TFw67KlNbrslupL8j7o++84cNsGHREAPlLb3M4CICYiAMREBICYiAAQExEAYiICQExEAIiJCAAxEQEgJiIAxEQEgJiIABATEQBiIgJATEQAiIkIADERASAmIgDERASAmIgAEBMRAGIiAkBMRACIiQgAMREBICYiAMREBICYiAAQExEAYiICQExEAIiJCAAxEQEgJiIAxEQEgJiIABATEQBiIgJArI3I2QKA7k61EZkqAOjubBuR1wsAOhoZGXm9jcgrBQDd/LD9RxuR5wsAuplpx5LmcuRUuRoBoJv3InLxP3YXAFybZy5egNTIpZ+Znp5+ufnhcwUAV/epSxF5/zcbbivfMwLA1e2+FJDWryJy8ScfKgCY3fNNK771/p+4bPak+cVnyudHALhS+z2F2z74k1dsZ12sjJAAcMl3m+Pupg9XfMpj5MP+RPOJ9lXND+0n21cVAItRG432cyBPfNhv+NAV3/ZzJM3xqXrvquRUAbCYPNMcf3i1gLRG6ho1VyZ/2fxwf3N8tjluLQCGpp0yeaU5npjt1tVsrjki79cE5TP1XkguHQAsTG0sTrXHtYbj/X4J7SWoFV+HIUcAAAAASUVORK5CYII=" alt="">
+        <div class="brackets"></div>
+        <div class="scan"><div class="line"></div></div>
+        <div class="ring"></div>
+        <div class="chip"><i></i>Scanned</div>
+      </div>
+
+      <!-- QR → phone connector -->
+      <div class="ld-conn"><div class="dot"></div></div>
+
+      <!-- phone -->
+      <div class="phone">
+        <div class="screen">
+
+          <div class="url r1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0072EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span>brand.com/01/09506000134352/10/B2406</span>
+          </div>
+
+          <div class="prod r2">
+            <div class="tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.8 7.2 12 12l8.2-4.8M12 12v9.3"/></svg>
+            </div>
+            <div>
+              <h4>Product 4200-B</h4>
+              <p>GTIN 09506000134352<br>Batch B2406</p>
+            </div>
+          </div>
+
+          <div class="status r3">
+            <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+            <div><b>Current &amp; approved</b><small>No holds on this batch</small></div>
+          </div>
+
+          <div class="docs r4">
+            <div class="lbl">Approved information</div>
+            <div class="doc flash">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0072EB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+              <div class="dtxt"><b>Instructions for use</b>
+                <span class="ver"><span class="vold">Version 4.2</span><span class="vnew">Version 4.3</span></span>
+              </div>
+              <span class="utag">UPDATED</span>
+            </div>
+            <div class="doc">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0072EB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+              <div class="dtxt"><b>Safety information</b><span class="ver"><span style="opacity:1">Revision C</span></span></div>
+            </div>
+          </div>
+
+          <div class="ctx r5">
+            <div class="lbl">Resolved for this scan</div>
+            <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#3C39EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Germany</span>
+            <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="#3C39EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.200 3 14.800 0 18M12 3c-3 3.200-3 14.800 0 18"/></svg>Deutsch</span>
+          </div>
+
+          <div class="foot r6">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1FD4FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>
+            Matches manufacturer record
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
